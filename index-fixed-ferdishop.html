@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FERDI SHOP GARAGE 133</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .btn-animate {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+        .btn-animate:active {
+            transform: scale(0.92);
+        }
+        #listKeranjang::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        #listKeranjang::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+            border-radius: 2px;
+        }
+
+        /* modal for dev pin */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2,6,23,0.6);
+            display: none;
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #0f1724;
+            border: 1px solid rgba(148,163,184,0.06);
+            border-radius: 12px;
+            padding: 1rem;
+            width: 100%;
+            max-width: 360px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-sans max-w-md mx-auto min-h-screen shadow-2xl relative flex flex-col justify-between select-none">
+
+    <div id="loginScreen" class="fixed inset-0 bg-slate-950 z-[100] flex flex-col items-center justify-start p-6 max-w-md mx-auto overflow-y-auto custom-scroll">
+        <div class="w-full max-w-[280px] my-4 drop-shadow-[0_4px_20px_rgba(132,204,22,0.2)]">
+            <div class="w-full bg-slate-900 border-2 border-lime-400 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <i class="fas fa-shield-alt text-2xl text-lime-400"></i>
+                    <i class="fas fa-cogs text-xl text-slate-400"></i>
+                </div>
+                <span class="font-black text-xl tracking-wider text-white">FERDISHOP</span>
+                <span class="text-xs bg-lime-500 text-slate-950 px-2 py-0.5 font-bold rounded mt-1">GARAGE 133</span>
+            </div>
+        </div>
+        
+        <h2 class="text-base font-black mb-1 tracking-widest text-lime-400 text-center uppercase">Pendaftaran Member Publik</h2>
+        <p class="text-[11px] text-slate-400 mb-4 text-center px-4">Silakan lengkapi data diri Anda untuk masuk ke halaman utama toko.</p>
+        
+        <div class="w-full space-y-3 px-2 mb-6">
+            <div>
+                <label class="text-[10px] uppercase text-slate-400 font-bold block mb-1 pl-1">Nama Lengkap / Panggilan</label>
+                <input type="text" id="inputNamaLogin" placeholder="Tulis nama Anda..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-bold focus:outline-none focus:border-lime-400 transition-colors">
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase text-slate-400 font-bold block mb-1 pl-1">Tanggal Lahir</label>
+                <input type="date" id="inputTanggalLahir" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-bold focus:outline-none focus:border-lime-400 transition-colors">
+            </div>
+
+            <div>
+                <label class="text-[10px] uppercase text-slate-400 font-bold block mb-1 pl-1">Alamat Rumah Lengkap</label>
+                <textarea id="inputAlamat" rows="2" placeholder="Tulis alamat lengkap Anda..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-bold focus:outline-none focus:border-lime-400 transition-colors resize-none"></textarea>
+            </div>
+            
+            <button onclick="prosesMasukTokoManual()" class="btn-animate w-full bg-lime-500 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-lime-500/20 mt-4">
+                <i class="fas fa-sign-in-alt"></i> Masuk Ke Halaman Utama Toko
+            </button>
+        </div>
+        
+        <button onclick="keluarDariAplikasiTotal()" class="btn-animate text-[10px] text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-lg flex items-center gap-1.5 font-bold uppercase tracking-wide mt-auto">
+            <i class="fas fa-power-off"></i> Keluar Aplikasi
+        </button>
+    </div>
+
+    <div id="mainContent" class="opacity-0 transition-opacity duration-500 pointer-events-none flex-1">
+        
+        <header class="bg-slate-800 p-4 text-center rounded-b-3xl border-b-4 border-lime-400 shadow-md sticky top-0 z-40">
+            <h1 class="text-lg font-black text-lime-400 tracking-wider uppercase mb-1">FERDI SHOP GARAGE 133</h1>
+            
+            <div class="flex flex-col items-center gap-1.5 mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider">Owner/Dev:</span>
+                    <span id="devOnlineBadge" class="bg-red-500/20 text-red-400 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 border border-red-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Offline
+                    </span>
+                </div>
+                
+                <div id="statusBadgeDev" onclick="bukaAksesDeveloper()" class="bg-slate-900/50 py-1 px-3 rounded-lg inline-flex items-center gap-2 border border-slate-700 cursor-pointer">
+                    <div id="dotStatusDev" class="w-1.5 h-1.5 rounded-full bg-slate-500"></div>
+                    <p id="textStatusDev" class="text-[11px] font-semibold text-slate-400">Mode: Pembeli (Klik untuk Dev)</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 space-y-6 pb-24">
+            
+            <div id="sectionHome" class="space-y-6">
+                
+                <section id="panelDeveloperForm" class="hidden bg-slate-800 p-4 rounded-2xl border border-dashed border-lime-400 space-y-4">
+                    <h2 class="text-sm font-bold text-lime-400 flex items-center justify-between uppercase tracking-wider">
+                        <span><i class="fas fa-user-cog text-base"></i> Monitor Developer</span>
+                        <button onclick="keluarModeDev()" class="text-[10px] bg-red-500 text-white px-2 py-0.5 rounded font-bold">Kunci Mode</button>
+                    </h2>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-700">
+                        <p class="text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-wider"><i class="fas fa-users text-lime-400 mr-1"></i> Data & Aktivitas Member Publik</p>
+                        <div id="monitorMemberContainer" class="space-y-2 max-h-48 overflow-y-auto custom-scroll text-[11px]">
+                            <p class="text-slate-600 italic text-center py-2">Belum ada data member publik.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-700 space-y-2">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider"><i class="fas fa-ticket-alt text-lime-400 mr-1"></i> Buat Kode Promo / Voucer Baru</p>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <input type="text" id="inputKodePromo" placeholder="CONTOH: FERDI133" class="bg-slate-900 border border-slate-700 rounded p-2 text-white font-bold uppercase">
+                            <input type="number" id="inputPotonganPromo" placeholder="Nominal Potongan (Rp)..." class="bg-slate-900 border border-slate-700 rounded p-2 text-lime-400 font-bold">
+                        </div>
+                        <button onclick="buatVoucerPromoBaru()" class="btn-animate w-full bg-lime-500 text-slate-900 font-bold py-1.5 rounded text-xs uppercase tracking-wider">Rilis Kode Voucher</button>
+                    </div>
+
+                    <div class="space-y-2 text-xs pt-2 border-t border-slate-700">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider"><i class="fas fa-plus mr-1 text-lime-400"></i> Tambah Produk Baru</p>
+                        <div>
+                            <input type="text" id="inputNama" placeholder="Nama Produk..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="inputHarga" oninput="formatInputUang(this)" placeholder="Harga Normal..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none">
+                            <input type="text" id="inputDiskon" oninput="formatInputUang(this)" placeholder="Harga Diskon..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-lime-400 focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="inputStok" placeholder="Stok..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none">
+                            <input type="file" id="inputFoto" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-lg text-slate-400 file:bg-lime-500 file:border-0 file:rounded file:text-[10px] file:py-1">
+                        </div>
+                        <button onclick="tambahProdukBaru()" class="btn-animate w-full bg-lime-500 text-slate-900 font-bold py-2 rounded-lg mt-1 text-xs uppercase tracking-wider">Pasang ke Etalase</button>
+                    </div>
+                </section>
+                
+                <section>
+                    <h2 class="text-sm font-bold mb-3 text-lime-400 flex items-center gap-2 uppercase tracking-wide">
+                        <i class="fas fa-th-large"></i> Etalase Sparepart
+                    </h2>
+                    <div id="containerProduk" class="grid grid-cols-2 gap-3">
+                        <div id="prod-default-1" class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col justify-between relative shadow-md">
+                            <button onclick="hapusProdukToko('prod-default-1')" class="btn-hapus-produk hidden absolute top-2 left-2 bg-red-600 text-white text-[10px] p-1.5 rounded-lg z-10 shadow">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <div>
+                                <div class="w-full h-24 bg-slate-700 rounded-lg mb-2 flex items-center justify-center text-slate-400 overflow-hidden relative">
+                                    <i class="fas fa-tools text-2xl item-icon"></i>
+                                    <span class="absolute top-1 right-1 bg-slate-900/80 text-white px-1.5 py-0.5 rounded text-[9px]">Stok: <span class="stok-count font-bold text-lime-400">10</span></span>
+                                </div>
+                                <h3 class="font-semibold text-xs item-nama truncate">Karburator PE 28 Keihin</h3>
+                                <p class="text-[9px] text-slate-400 line-through">Rp 350.000</p>
+                                <p class="text-xs text-lime-400 font-bold">Rp 299.000</p>
+                            </div>
+                            <button onclick="tambahKeKeranjang('prod-default-1', 'Karburator PE 28 Keihin', 299000)" class="btn-animate w-full bg-lime-500 text-slate-900 font-bold text-xs py-1.5 rounded-lg mt-2 btn-order">Beli</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-4 shadow-md">
+                    <h2 class="text-sm font-bold text-lime-400 flex items-center justify-between uppercase tracking-wide">
+                        <span><i class="fas fa-shopping-cart"></i> Keranjang Belanja</span>
+                        <span id="labelNamaKeranjang" class="text-[10px] text-slate-400 font-normal">Guest</span>
+                    </h2>
+                    <div id="listKeranjang" class="space-y-2 text-xs divide-y divide-slate-700/50 max-h-48 overflow-y-auto pr-1">
+                        <p class="text-slate-500 text-center py-4 italic" id="keranjangKosongText">Keranjang masih kosong.</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-700/60 flex gap-2">
+                        <input type="text" id="inputKlaimPromo" placeholder="Masukkan Kode Voucher..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white focus:outline-none focus:border-lime-400">
+                        <button onclick="prosesKlaimVoucerPembeli()" class="btn-animate bg-lime-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs uppercase">Klaim</button>
+                    </div>
+                    <div id="infoPromoTerpasang" class="hidden text-[10px] text-lime-400 bg-lime-500/10 border border-lime-500/20 px-2 py-1 rounded flex justify-between items-center">
+                        <span><i class="fas fa-check-circle"></i> Voucher <b id="textKodeTerpasang"></b> Aktif: <b id="textPotonganTerpasang"></b></span>
+                        <button onclick="batalkanVoucerTerpasang()" class="text-red-400 font-bold underline">Hapus</button>
+                    </div>
+
+                    <div class="pt-1 flex flex-col gap-1 border-t border-slate-700">
+                        <div class="flex justify-between items-center text-xs text-slate-400">
+                            <span>Subtotal:</span>
+                            <span id="subtotalHargaLabel">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-red-400">
+                            <span>Potongan Voucer:</span>
+                            <span id="potonganHargaLabel">- Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1 border-t border-slate-700/40">
+                            <span class="text-xs text-white font-bold">Total Akhir:</span>
+                            <span id="totalHargaLabel" class="text-base font-black text-lime-400">Rp 0</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="kirimPesananKeWhatsApp()" class="btn-animate w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs uppercase flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-base"></i> Kirim Pesanan via WA
+                    </button>
+                </section>
+            </div>
+
+            <div id="sectionRiwayat" class="hidden text-left space-y-3">
+                <h2 class="text-sm font-bold mb-3 text-lime-400 flex items-center gap-2 uppercase tracking-wide">
+                    <i class="fas fa-history"></i> Riwayat Transaksi Anda
+                </h2>
+                <div id="userRiwayatContainer" class="space-y-2 text-xs">
+                    <p class="text-slate-500 text-center py-4 italic">Belum ada riwayat transaksi.</p>
+                </div>
+            </div>
+
+            <div id="sectionProfil" class="hidden space-y-4">
+                <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 space-y-3 shadow-md text-xs">
+                    <div class="w-16 h-16 mx-auto bg-lime-500 text-slate-900 rounded-full flex items-center justify-center text-xl font-black uppercase border-2 border-lime-400 mb-1">
+                        <span id="avatarInisial">G</span>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 block uppercase font-bold">Nama Lengkap</label>
+                        <p id="profNama" class="bg-slate-900 p-2 rounded-lg text-slate-300 font-bold border border-slate-800"></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] text-slate-500 block uppercase font-bold">Tanggal Lahir</label>
+                            <p id="profTgl" class="bg-slate-900 p-2 rounded-lg text-slate-300 font-bold border border-slate-800"></p>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-500 block uppercase font-bold">Peran Akses</label>
+                            <p id="labelRoleProfil" class="bg-slate-900 p-2 rounded-lg text-lime-400 font-bold border border-slate-800 text-center">Member Toko</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 block uppercase font-bold">Alamat Pengiriman</label>
+                        <p id="profAlamat" class="bg-slate-900 p-2 rounded-lg text-slate-300 font-bold border border-slate-800 min-h-[40px]"></p>
+                    </div>
+                    <button onclick="memberKeluarSengaja()" class="btn-animate w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg text-xs uppercase tracking-wider mt-2">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Keluar Toko (Set Offline)
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-slate-800 border-t border-slate-700 p-2.5 flex justify-around text-slate-400 text-[10px] rounded-t-xl z-50 shadow-2xl">
+        <div id="navHome" onclick="pindahTabMenu('home')" class="text-center text-lime-400 cursor-pointer"><i class="fas fa-home text-sm block mb-0.5"></i>Home</div>
+        <div id="navRiwayat" onclick="pindahTabMenu('riwayat')" class="text-center cursor-pointer hover:text-slate-200"><i class="fas fa-history text-sm block mb-0.5"></i>Riwayat</div>
+        <div id="navProfil" onclick="pindahTabMenu('profil')" class="text-center cursor-pointer hover:text-slate-200"><i class="fas fa-user text-sm block mb-0.5"></i>Profil</div>
+    </nav>
+
+    <!-- Developer PIN Modal -->
+    <div id="devModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 class="text-lime-400 font-bold mb-2">Masuk Developer</h3>
+            <p class="text-[12px] text-slate-400 mb-3">Masukkan sandi developer. (type="password")</p>
+            <input id="devPinInput" type="password" placeholder="Sandi Developer" class="w-full bg-slate-900 border border-slate-700 rounded p-2 mb-3 text-white">
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeDevModal()" class="px-3 py-1 rounded bg-slate-700 border border-slate-600">Batal</button>
+                <button onclick="submitDevPin()" class="px-3 py-1 rounded bg-lime-500 text-slate-900 font-bold">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // NOTE: PIN masih ada di kode untuk demo. Untuk produksi, jangan hardcode PIN.
+        const PIN_RAHASIA_DEVELOPER = "Ferdi kurniawan18";
+        let isDeveloperMode = false;
+        let namaUserSekarang = "Guest";
+        let tglLahirUserSekarang = "";
+        let alamatUserSekarang = "";
+
+        let voucerTerpasang = null;
+        let keranjangBelanja = [];
+        const formatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+
+        function mainkanSuaraKlik() {
+            try {
+                let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch(e) {}
+        }
+
+        window.onload = function () {
+            // inisialisasi developer mode dari storage
+            const devStatus = localStorage.getItem('dev_status_online');
+            if (devStatus === 'online') {
+                isDeveloperMode = true;
+                document.getElementById('dotStatusDev').className = "w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse";
+                document.getElementById('textStatusDev').className = "text-[11px] font-semibold text-lime-400";
+                document.getElementById('textStatusDev').textContent = "Mode: Developer Active";
+                document.getElementById('labelRoleProfil').textContent = "Developer / Owner Utama";
+                document.getElementById('panelDeveloperForm').classList.remove('hidden');
+            } else {
+                isDeveloperMode = false;
+            }
+            muatProdukDariDatabaseSistem();
+            sinkronisasiDataRealtimeSimulasi();
+            // init UI visibility
+            updateAksesVisibilitasHapus();
+            updateKeranjangUI();
+
+            // storage listener set here
+            window.addEventListener('storage', handleStorageEvent);
+        }
+
+        function handleStorageEvent(e) {
+            if (e.key === 'db_produk_garage133') {
+                muatProdukDariDatabaseSistem();
+                updateKeranjangUI();
+            }
+            if (e.key === 'dev_status_online') {
+                sinkronisasiDataRealtimeSimulasi();
+                // reflect developer UI
+                const val = localStorage.getItem('dev_status_online');
+                if (val === 'online') {
+                    isDeveloperMode = true;
+                    document.getElementById('panelDeveloperForm').classList.remove('hidden');
+                    updateAksesVisibilitasHapus();
+                } else {
+                    isDeveloperMode = false;
+                    document.getElementById('panelDeveloperForm').classList.add('hidden');
+                    updateAksesVisibilitasHapus();
+                }
+            }
+            if (e.key && e.key.startsWith('member_store_')) {
+                if (isDeveloperMode) jalankanMonitorMember();
+            }
+        }
+
+        function prosesMasukTokoManual() {
+            mainkanSuaraKlik();
+            const inputNama = document.getElementById('inputNamaLogin').value.trim();
+            const inputTgl = document.getElementById('inputTanggalLahir').value;
+            const inputAlmt = document.getElementById('inputAlamat').value.trim();
+            
+            if(!inputNama || !inputTgl || !inputAlmt) {
+                alert("Gagal masuk! Harap isi lengkap Nama, Tanggal Lahir, dan Alamat Pengiriman.");
+                return;
+            }
+
+            namaUserSekarang = inputNama;
+            tglLahirUserSekarang = inputTgl;
+            alamatUserSekarang = inputAlmt;
+
+            document.getElementById('labelNamaKeranjang').textContent = namaUserSekarang;
+            document.getElementById('profNama').textContent = namaUserSekarang;
+            document.getElementById('profTgl').textContent = tglLahirUserSekarang;
+            document.getElementById('profAlamat').textContent = alamatUserSekarang;
+            document.getElementById('avatarInisial').textContent = namaUserSekarang.charAt(0).toUpperCase();
+
+            alert(`Pendaftaran Berhasil! Anda terdaftar sebagai member publik.\n\nSelamat Datang di Toko Utama FERDI SHOP GARAGE 133 🙏`);
+            
+            document.getElementById('loginScreen').classList.add('hidden');
+            const mainContent = document.getElementById('mainContent');
+            mainContent.classList.remove('opacity-0', 'pointer-events-none');
+            
+            ubahStatusKeberadaanMember(true);
+            updateAksesVisibilitasHapus();
+            muatRiwayatMasingMasingUser();
+        }
+
+        function keluarDariAplikasiTotal() {
+            mainkanSuaraKlik();
+            if(confirm("Apakah Anda yakin ingin menutup aplikasi?")) {
+                // Browsers normally block window.close for tabs not opened with window.open.
+                // Redirect ke halaman kosong sebagai fallback.
+                window.location.href = "about:blank";
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if(namaUserSekarang !== "Guest") ubahStatusKeberadaanMember(false);
+        });
+
+        function memberKeluarSengaja() {
+            mainkanSuaraKlik();
+            if(confirm("Apakah Anda yakin ingin keluar dari toko?")) {
+                ubahStatusKeberadaanMember(false);
+                setTimeout(() => { location.reload(); }, 200);
+            }
+        }
+
+        function ubahStatusKeberadaanMember(statusApakahOnline) {
+            if(namaUserSekarang === "Guest") return;
+            let databaseLama = JSON.parse(localStorage.getItem('member_store_' + namaUserSekarang)) || { riwayatBelanja: [] };
+            
+            let dataMember = {
+                nama: namaUserSekarang,
+                tanggalLahir: tglLahirUserSekarang,
+                alamat: alamatUserSekarang,
+                isOnline: statusApakahOnline,
+                waktuTerakhir: Date.now(),
+                riwayatBelanja: databaseLama.riwayatBelanja || []
+            };
+            localStorage.setItem('member_store_' + namaUserSekarang, JSON.stringify(dataMember));
+            if(isDeveloperMode) jalankanMonitorMember();
+        }
+
+        // Developer modal functions
+        function bukaAksesDeveloper() {
+            mainkanSuaraKlik();
+            if(isDeveloperMode) return;
+            openDevModal();
+        }
+        function openDevModal() {
+            const m = document.getElementById('devModal');
+            if (m) m.style.display = 'flex';
+            const pinInput = document.getElementById('devPinInput');
+            if (pinInput) {
+                pinInput.value = '';
+                pinInput.focus();
+            }
+        }
+        function closeDevModal() {
+            const m = document.getElementById('devModal');
+            if (m) m.style.display = 'none';
+        }
+        function submitDevPin() {
+            const pin = document.getElementById('devPinInput').value;
+            if (pin === PIN_RAHASIA_DEVELOPER) {
+                isDeveloperMode = true;
+                alert("Sandi Benar! Selamat datang Developer Ferdi. Konfirmasi Akses Diaktifkan ✅");
+                
+                document.getElementById('dotStatusDev').className = "w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse";
+                document.getElementById('textStatusDev').className = "text-[11px] font-semibold text-lime-400";
+                document.getElementById('textStatusDev').textContent = "Mode: Developer Active";
+                document.getElementById('labelRoleProfil').textContent = "Developer / Owner Utama";
+                document.getElementById('panelDeveloperForm').classList.remove('hidden');
+                
+                localStorage.setItem('dev_status_online', 'online');
+                sinkronisasiDataRealtimeSimulasi();
+                updateAksesVisibilitasHapus();
+                jalankanMonitorMember();
+                closeDevModal();
+            } else {
+                alert("Sandi salah! Akses ditolak.");
+            }
+        }
+
+        function keluarModeDev() {
+            mainkanSuaraKlik();
+            isDeveloperMode = false;
+            document.getElementById('dotStatusDev').className = "w-1.5 h-1.5 rounded-full bg-slate-500";
+            document.getElementById('textStatusDev').className = "text-[11px] font-semibold text-slate-400";
+            document.getElementById('textStatusDev').textContent = "Mode: Pembeli (Klik untuk Dev)";
+            document.getElementById('labelRoleProfil').textContent = "Member Toko";
+            document.getElementById('panelDeveloperForm').classList.add('hidden');
+            
+            localStorage.setItem('dev_status_online', 'offline');
+            sinkronisasiDataRealtimeSimulasi();
+            updateAksesVisibilitasHapus();
+        }
+
+        function buatVoucerPromoBaru() {
+            mainkanSuaraKlik();
+            const kode = document.getElementById('inputKodePromo').value.trim().toUpperCase();
+            const potongan = parseInt(document.getElementById('inputPotonganPromo').value || '0', 10);
+
+            if(!kode || potongan <= 0) {
+                alert("Harap lengkapi isi Kode Promo dan Nominal potongan Rupiah!");
+                return;
+            }
+
+            let databaseVoucer = JSON.parse(localStorage.getItem('db_voucer_garage133')) || {};
+            databaseVoucer[kode] = potongan;
+            localStorage.setItem('db_voucer_garage133', JSON.stringify(databaseVoucer));
+
+            document.getElementById('inputKodePromo').value = "";
+            document.getElementById('inputPotonganPromo').value = "";
+            alert(`Sukses! Voucer Kustom Rilis.\nKode: ${kode}\nPotongan: ${formatter.format(potongan)}`);
+        }
+
+        function prosesKlaimVoucerPembeli() {
+            mainkanSuaraKlik();
+            const kodeKlaim = document.getElementById('inputKlaimPromo').value.trim().toUpperCase();
+            if(!kodeKlaim) return;
+
+            let databaseVoucer = JSON.parse(localStorage.getItem('db_voucer_garage133')) || {};
+
+            if(databaseVoucer.hasOwnProperty(kodeKlaim)) {
+                let nominalPotongan = databaseVoucer[kodeKlaim];
+                voucerTerpasang = { kode: kodeKlaim, potongan: nominalPotongan };
+                
+                document.getElementById('textKodeTerpasang').textContent = kodeKlaim;
+                document.getElementById('textPotonganTerpasang').textContent = formatter.format(nominalPotongan);
+                document.getElementById('infoPromoTerpasang').classList.remove('hidden');
+                document.getElementById('inputKlaimPromo').value = "";
+                
+                updateKeranjangUI();
+                alert(`Selamat! Voucher "${kodeKlaim}" berhasil dipasang.`);
+            } else {
+                alert("Maaf, Kode Voucher tersebut tidak tersedia atau salah.");
+            }
+        }
+
+        function batalkanVoucerTerpasang() {
+            mainkanSuaraKlik();
+            voucerTerpasang = null;
+            document.getElementById('infoPromoTerpasang').classList.add('hidden');
+            updateKeranjangUI();
+        }
+
+        function jalankanMonitorMember() {
+            const container = document.getElementById('monitorMemberContainer');
+            if(!container) return;
+            // clear safely
+            container.innerHTML = "";
+
+            let adaMember = false;
+            for (let i = 0; i < localStorage.length; i++) {
+                let kunci = localStorage.key(i);
+                if(kunci && kunci.startsWith('member_store_')) {
+                    adaMember = true;
+                    let dataRaw = localStorage.getItem(kunci);
+                    let data = {};
+                    try { data = JSON.parse(dataRaw) || {}; } catch(e) { data = {}; }
+
+                    let penandaStatus = data.isOnline ? 'ONLINE' : 'OFFLINE';
+
+                    const row = document.createElement('div');
+                    row.className = "bg-slate-900 p-2 rounded border border-slate-800 space-y-1.5 mb-1";
+
+                    const header = document.createElement('div');
+                    header.className = "flex justify-between items-center font-bold text-slate-200 border-b border-slate-800 pb-1";
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = "text-lime-400 text-xs";
+                    nameSpan.innerHTML = `<i class="fas fa-user"></i> `; // icon safe
+                    const nameText = document.createElement('span');
+                    nameText.textContent = data.nama || '-';
+                    nameSpan.appendChild(nameText);
+
+                    const statusSpan = document.createElement('span');
+                    statusSpan.className = data.isOnline ? "bg-lime-500/20 text-lime-400 text-[9px] px-1.5 py-0.5 rounded font-bold flex items-center gap-1" : "bg-red-500/20 text-red-400 text-[9px] px-1.5 py-0.5 rounded font-bold flex items-center gap-1";
+                    const dot = document.createElement('span');
+                    dot.className = data.isOnline ? "w-1.5 h-1.5 bg-lime-500 rounded-full animate-pulse" : "w-1.5 h-1.5 bg-red-500 rounded-full";
+                    statusSpan.appendChild(dot);
+                    const statText = document.createElement('span');
+                    statText.textContent = ' ' + penandaStatus;
+                    statusSpan.appendChild(statText);
+
+                    header.appendChild(nameSpan);
+                    header.appendChild(statusSpan);
+
+                    const body = document.createElement('div');
+                    body.className = "text-[10px] text-slate-400 space-y-0.5";
+
+                    const tgl = document.createElement('p');
+                    tgl.innerHTML = '🎂 <b>Tgl Lahir:</b> ';
+                    const tglVal = document.createElement('span');
+                    tglVal.textContent = data.tanggalLahir || '-';
+                    tgl.appendChild(tglVal);
+
+                    const alamat = document.createElement('p');
+                    alamat.innerHTML = '📍 <b>Alamat:</b> ';
+                    const alamatVal = document.createElement('span');
+                    alamatVal.textContent = data.alamat || '-';
+                    alamat.appendChild(alamatVal);
+
+                    const histWrap = document.createElement('div');
+                    histWrap.className = "pt-1 text-[9px]";
+                    const histTitle = document.createElement('p');
+                    histTitle.className = "text-lime-500 font-bold uppercase tracking-wider";
+                    histTitle.textContent = "Histori Transaksi:";
+                    histWrap.appendChild(histTitle);
+
+                    if (data.riwayatBelanja && data.riwayatBelanja.length > 0) {
+                        const ol = document.createElement('ol');
+                        ol.className = "list-decimal pl-4 space-y-0.5 text-slate-300";
+                        data.riwayatBelanja.forEach(riw => {
+                            const li = document.createElement('li');
+                            li.textContent = `${riw.tanggal} - ${formatter.format(riw.total)} (${riw.items})`;
+                            ol.appendChild(li);
+                        });
+                        histWrap.appendChild(ol);
+                    } else {
+                        const p = document.createElement('p');
+                        p.className = "text-slate-500 italic";
+                        p.textContent = "Belum pernah order.";
+                        histWrap.appendChild(p);
+                    }
+
+                    body.appendChild(tgl);
+                    body.appendChild(alamat);
+                    body.appendChild(histWrap);
+
+                    row.appendChild(header);
+                    row.appendChild(body);
+                    container.appendChild(row);
+                }
+            }
+            if(!adaMember) {
+                container.innerHTML = `<p class="text-slate-600 italic text-center py-2">Belum ada data member publik.</p>`;
+            }
+        }
+
+        function sinkronisasiDataRealtimeSimulasi() {
+            const statusDev = localStorage.getItem('dev_status_online') || 'offline';
+            const badge = document.getElementById('devOnlineBadge');
+            if(badge) {
+                // clear children
+                badge.textContent = '';
+                const dot = document.createElement('span');
+                dot.className = "w-1.5 h-1.5 rounded-full";
+                const label = document.createElement('span');
+                label.style.marginLeft = '6px';
+                label.style.fontSize = '11px';
+                if(statusDev === 'online') {
+                    dot.classList.add('bg-lime-400');
+                    badge.className = "bg-lime-500/20 text-lime-400 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 border border-lime-500/30";
+                    label.textContent = 'Online';
+                } else {
+                    dot.classList.add('bg-red-500');
+                    badge.className = "bg-red-500/20 text-red-400 text-[9px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 border border-red-500/30";
+                    label.textContent = 'Offline';
+                }
+                badge.appendChild(dot);
+                badge.appendChild(label);
+            }
+        }
+
+        function tambahProdukBaru() {
+            mainkanSuaraKlik();
+            const nama = document.getElementById('inputNama').value.trim();
+            const hargaStr = document.getElementById('inputHarga').value;
+            const diskonStr = document.getElementById('inputDiskon').value;
+            const stokInput = document.getElementById('inputStok').value;
+            const fotoInput = document.getElementById('inputFoto');
+
+            const hargaMurni = parseRupiahKeAngka(hargaStr);
+            const diskonMurni = parseRupiahKeAngka(diskonStr);
+            const jumlahStok = parseInt(stokInput || '0', 10);
+            const uId = "prod-" + Date.now();
+
+            if (!nama || hargaMurni <= 0 || jumlahStok <= 0) {
+                alert("Mohon lengkapi Nama Produk, Harga Normal, dan Jumlah Stok!");
+                return;
+            }
+
+            const hargaFinalToko = diskonMurni > 0 ? diskonMurni : hargaMurni;
+            let produkData = { id: uId, nama: nama, hargaMurni: hargaMurni, diskonMurni: diskonMurni, hargaFinalToko: hargaFinalToko, stok: jumlahStok, foto: "" };
+
+            if (fotoInput.files && fotoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    produkData.foto = e.target.result;
+                    simpanProdukKeSistemDatabase(produkData);
+                }
+                reader.readAsDataURL(fotoInput.files[0]);
+            } else {
+                simpanProdukKeSistemDatabase(produkData);
+            }
+        }
+
+        function simpanProdukKeSistemDatabase(produkObj) {
+            let listProdukDB = JSON.parse(localStorage.getItem('db_produk_garage133')) || [];
+            listProdukDB.push(produkObj);
+            localStorage.setItem('db_produk_garage133', JSON.stringify(listProdukDB));
+
+            document.getElementById('inputNama').value = "";
+            document.getElementById('inputHarga').value = "";
+            document.getElementById('inputDiskon').value = "";
+            document.getElementById('inputStok').value = "";
+            document.getElementById('inputFoto').value = "";
+            
+            muatProdukDariDatabaseSistem();
+            alert(`Sukses! Produk "${produkObj.nama}" telah dipasang di etalase.`);
+        }
+
+        function muatProdukDariDatabaseSistem() {
+            const container = document.getElementById('containerProduk');
+            if(!container) return;
+            // remove previous custom product elements
+            const itemKustoms = container.querySelectorAll('.produk-kustom-dev');
+            itemKustoms.forEach(el => el.remove());
+
+            let listProdukDB = JSON.parse(localStorage.getItem('db_produk_garage133')) || [];
+            listProdukDB.forEach(prod => {
+                if(document.getElementById(prod.id)) return;
+
+                const produkBox = document.createElement('div');
+                produkBox.id = prod.id;
+                produkBox.className = "produk-kustom-dev bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col justify-between relative shadow-md";
+
+                // delete button
+                const btnHapus = document.createElement('button');
+                btnHapus.onclick = () => hapusProdukToko(prod.id);
+                btnHapus.className = "btn-hapus-produk " + (isDeveloperMode ? '' : 'hidden') + " absolute top-2 left-2 bg-red-600 text-white text-[10px] p-1.5 rounded-lg z-10 shadow";
+                const trashIcon = document.createElement('i');
+                trashIcon.className = "fas fa-trash-alt";
+                btnHapus.appendChild(trashIcon);
+
+                // photo area
+                const fotoWrap = document.createElement('div');
+                fotoWrap.className = "w-full h-24 bg-slate-700 rounded-lg mb-2 flex items-center justify-center text-slate-400 overflow-hidden relative";
+
+                if (prod.foto) {
+                    const img = document.createElement('img');
+                    img.className = "w-full h-full object-cover";
+                    img.src = prod.foto;
+                    fotoWrap.appendChild(img);
+                } else {
+                    const icon = document.createElement('i');
+                    icon.className = "fas fa-box text-2xl";
+                    fotoWrap.appendChild(icon);
+                }
+
+                const stokSpan = document.createElement('span');
+                stokSpan.className = "absolute top-1 right-1 bg-slate-900/80 text-white px-1.5 py-0.5 rounded text-[9px]";
+                stokSpan.innerHTML = 'Stok: <span class="stok-count font-bold text-lime-400"></span>';
+                fotoWrap.appendChild(stokSpan);
+                // fill stok count
+                const stokCountEl = stokSpan.querySelector('.stok-count');
+                stokCountEl.textContent = String(prod.stok);
+
+                const namaEl = document.createElement('h3');
+                namaEl.className = "font-semibold text-xs item-nama truncate";
+                namaEl.textContent = prod.nama;
+
+                const hargaWrap = document.createElement('div');
+                if (prod.diskonMurni > 0) {
+                    const hargaCoret = document.createElement('p');
+                    hargaCoret.className = "text-[10px] text-slate-400 line-through";
+                    hargaCoret.textContent = formatter.format(prod.hargaMurni);
+                    const hargaDiskon = document.createElement('p');
+                    hargaDiskon.className = "text-xs text-lime-400 font-bold mt-0.5";
+                    hargaDiskon.textContent = formatter.format(prod.diskonMurni);
+                    hargaWrap.appendChild(hargaCoret);
+                    hargaWrap.appendChild(hargaDiskon);
+                } else {
+                    const hargaNormal = document.createElement('p');
+                    hargaNormal.className = "text-xs text-lime-400 font-bold mt-3";
+                    hargaNormal.textContent = formatter.format(prod.hargaMurni);
+                    hargaWrap.appendChild(hargaNormal);
+                }
+
+                const buyBtn = document.createElement('button');
+                buyBtn.className = "btn-animate w-full bg-lime-500 text-slate-900 font-bold text-xs py-1.5 rounded-lg mt-2 btn-order";
+                buyBtn.textContent = "Beli";
+                buyBtn.onclick = () => tambahKeKeranjang(prod.id, prod.nama, prod.hargaFinalToko);
+
+                produkBox.appendChild(btnHapus);
+                produkBox.appendChild(fotoWrap);
+                produkBox.appendChild(namaEl);
+                produkBox.appendChild(hargaWrap);
+                produkBox.appendChild(buyBtn);
+                container.appendChild(produkBox);
+            });
+            updateAksesVisibilitasHapus();
+        }
+
+        function hapusProdukToko(elementId) {
+            mainkanSuaraKlik();
+            if(!isDeveloperMode) return;
+            if(confirm("Hapus produk ini secara permanen?")) {
+                const produkEl = document.getElementById(elementId);
+                if(produkEl) produkEl.remove();
+
+                let listProdukDB = JSON.parse(localStorage.getItem('db_produk_garage133')) || [];
+                listProdukDB = listProdukDB.filter(item => item.id !== elementId);
+                localStorage.setItem('db_produk_garage133', JSON.stringify(listProdukDB));
+
+                keranjangBelanja = keranjangBelanja.filter(item => item.id !== elementId);
+                updateKeranjangUI();
+            }
+        }
+
+        function updateAksesVisibilitasHapus() {
+            const semuaTombolHapus = document.querySelectorAll('.btn-hapus-produk');
+            semuaTombolHapus.forEach(btn => {
+                if(isDeveloperMode) btn.classList.remove('hidden');
+                else btn.classList.add('hidden');
+            });
+        }
+
+        function tambahKeKeranjang(elementId, nama, harga) {
+            mainkanSuaraKlik();
+            const productEl = document.getElementById(elementId);
+            if(!productEl) return;
+            
+            const stokLabel = productEl.querySelector('.stok-count');
+            const currentStok = parseInt(stokLabel ? stokLabel.textContent : '0', 10);
+            
+            if(currentStok <= 0) {
+                alert("Maaf, stok barang telah habis!");
+                return;
+            }
+
+            if (stokLabel) stokLabel.textContent = String(currentStok - 1);
+            
+            if (elementId !== 'prod-default-1') {
+                let listProdukDB = JSON.parse(localStorage.getItem('db_produk_garage133')) || [];
+                let targetProd = listProdukDB.find(item => item.id === elementId);
+                if (targetProd) {
+                    targetProd.stok = currentStok - 1;
+                    localStorage.setItem('db_produk_garage133', JSON.stringify(listProdukDB));
+                }
+            }
+
+            const itemExist = keranjangBelanja.find(item => item.id === elementId);
+            if(itemExist) itemExist.qty += 1;
+            else keranjangBelanja.push({ id: elementId, nama: nama, harga: harga, qty: 1 });
+
+            updateKeranjangUI();
+            ubahStatusKeberadaanMember(true);
+        }
+
+        function updateKeranjangUI() {
+            const listContainer = document.getElementById('listKeranjang');
+            if(!listContainer) return;
+            // clear safely
+            listContainer.innerHTML = "";
+
+            if(keranjangBelanja.length === 0) {
+                const p = document.createElement('p');
+                p.className = "text-slate-500 text-center py-4 italic";
+                p.id = "keranjangKosongText";
+                p.textContent = "Keranjang masih kosong.";
+                listContainer.appendChild(p);
+
+                document.getElementById('subtotalHargaLabel').textContent = "Rp 0";
+                document.getElementById('potonganHargaLabel').textContent = "- Rp 0";
+                document.getElementById('totalHargaLabel').textContent = "Rp 0";
+                return;
+            }
+
+            let subtotal = 0;
+            keranjangBelanja.forEach((item) => {
+                subtotal += (item.harga * item.qty);
+
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center py-1.5";
+
+                const left = document.createElement('div');
+                left.className = "flex-1 pr-2";
+                const title = document.createElement('p');
+                title.className = "font-semibold text-slate-200 text-[11px] truncate";
+                title.textContent = item.nama;
+                const meta = document.createElement('p');
+                meta.className = "text-[9px] text-slate-400";
+                meta.textContent = `${formatter.format(item.harga)} x ${item.qty}`;
+
+                left.appendChild(title);
+                left.appendChild(meta);
+
+                const right = document.createElement('div');
+                right.className = "text-right flex items-center gap-2";
+                const totalPrice = document.createElement('span');
+                totalPrice.className = "font-bold text-lime-400 text-[11px]";
+                totalPrice.textContent = formatter.format(item.harga * item.qty);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = "text-red-400 p-1";
+                delBtn.type = "button";
+                const delIcon = document.createElement('i');
+                delIcon.className = "fas fa-trash-alt";
+                delBtn.appendChild(delIcon);
+                delBtn.addEventListener('click', () => hapusSatuItem(item.id));
+
+                right.appendChild(totalPrice);
+                right.appendChild(delBtn);
+
+                row.appendChild(left);
+                row.appendChild(right);
+                listContainer.appendChild(row);
+            });
+
+            let potongan = voucerTerpasang ? voucerTerpasang.potongan : 0;
+            let totalAkhir = subtotal - potongan;
+            if(totalAkhir < 0) totalAkhir = 0;
+
+            document.getElementById('subtotalHargaLabel').textContent = formatter.format(subtotal);
+            document.getElementById('potonganHargaLabel').textContent = "- " + formatter.format(potongan);
+            document.getElementById('totalHargaLabel').textContent = formatter.format(totalAkhir);
+        }
+
+        function hapusSatuItem(id) {
+            mainkanSuaraKlik();
+            const idx = keranjangBelanja.findIndex(item => item.id === id);
+            if(idx > -1) {
+                const productEl = document.getElementById(id);
+                if(productEl) {
+                    const stokLabel = productEl.querySelector('.stok-count');
+                    const newStok = parseInt(stokLabel ? stokLabel.textContent : '0', 10) + 1;
+                    if (stokLabel) stokLabel.textContent = String(newStok);
+                    
+                    if (id !== 'prod-default-1') {
+                        let listProdukDB = JSON.parse(localStorage.getItem('db_produk_garage133')) || [];
+                        let targetProd = listProdukDB.find(item => item.id === id);
+                        if (targetProd) {
+                            targetProd.stok = newStok;
+                            localStorage.setItem('db_produk_garage133', JSON.stringify(listProdukDB));
+                        }
+                    }
+                }
+                if(keranjangBelanja[idx].qty > 1) keranjangBelanja[idx].qty -= 1;
+                else keranjangBelanja.splice(idx, 1);
+            }
+            updateKeranjangUI();
+            ubahStatusKeberadaanMember(true);
+        }
+
+        function muatRiwayatMasingMasingUser() {
+            const container = document.getElementById('userRiwayatContainer');
+            if(!container) return;
+            let dataSistem = {};
+            try { dataSistem = JSON.parse(localStorage.getItem('member_store_' + namaUserSekarang)) || { riwayatBelanja: [] }; } catch(e) { dataSistem = { riwayatBelanja: [] }; }
+
+            if(!dataSistem || !dataSistem.riwayatBelanja || dataSistem.riwayatBelanja.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-4 italic">Belum ada riwayat transaksi.</p>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            dataSistem.riwayatBelanja.forEach(riw => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-800 p-3 rounded-xl border border-slate-700 space-y-1 mb-2";
+
+                const header = document.createElement('div');
+                header.className = "flex justify-between text-slate-400 font-bold text-[10px]";
+
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = `📅 ${riw.tanggal}`;
+
+                const statusSpan = document.createElement('span');
+                statusSpan.className = "text-lime-400";
+                statusSpan.textContent = "Sukses via WA";
+
+                header.appendChild(dateSpan);
+                header.appendChild(statusSpan);
+
+                const itemsP = document.createElement('p');
+                itemsP.className = "text-slate-200";
+                itemsP.textContent = riw.items;
+
+                const totalP = document.createElement('p');
+                totalP.className = "text-right text-[11px] font-black text-lime-400";
+                totalP.textContent = `Total: ${formatter.format(riw.total)}`;
+
+                div.appendChild(header);
+                div.appendChild(itemsP);
+                div.appendChild(totalP);
+
+                container.appendChild(div);
+            });
+        }
+
+        function kirimPesananKeWhatsApp() {
+            mainkanSuaraKlik();
+            if(keranjangBelanja.length === 0) {
+                alert("Keranjang belanja kosong!");
+                return;
+            }
+            let isiPesan = `*PESANAN BARU - GARAGE 133*\n\n`;
+            isiPesan += `👤 *Nama:* ${namaUserSekarang}\n`;
+            isiPesan += `📅 *Tgl Lahir:* ${tglLahirUserSekarang}\n`;
+            isiPesan += `📍 *Alamat:* ${alamatUserSekarang}\n\n`;
+            isiPesan += `📦 *Daftar Belanjaan:*\n`;
+
+            let subtotal = 0;
+            let itemNamaList = [];
+
+            keranjangBelanja.forEach((item, index) => {
+                subtotal += (item.harga * item.qty);
+                isiPesan += `${index + 1}. ${item.nama} (${item.qty}x)\n`;
+                itemNamaList.push(`${item.nama} (${item.qty}x)`);
+            });
+
+            let potongan = voucerTerpasang ? voucerTerpasang.potongan : 0;
+            let totalAkhir = subtotal - potongan;
+            if(totalAkhir < 0) totalAkhir = 0;
+
+            if(voucerTerpasang) {
+                isiPesan += `\n🎟️ *Voucher:* ${voucerTerpasang.kode} (- ${formatter.format(potongan)})`;
+            }
+            isiPesan += `\n\n💰 *TOTAL AKHIR BAYAR: ${formatter.format(totalAkhir)}*`;
+
+            let dataSistem = JSON.parse(localStorage.getItem('member_store_' + namaUserSekarang)) || { riwayatBelanja: [] };
+            dataSistem.riwayatBelanja.push({
+                tanggal: new Date().toLocaleString('id-ID'),
+                items: itemNamaList.join(', '),
+                total: totalAkhir
+            });
+            localStorage.setItem('member_store_' + namaUserSekarang, JSON.stringify(dataSistem));
+
+            keranjangBelanja = [];
+            voucerTerpasang = null;
+            document.getElementById('infoPromoTerpasang').classList.add('hidden');
+            
+            updateKeranjangUI();
+            ubahStatusKeberadaanMember(true);
+            muatRiwayatMasingMasingUser();
+
+            window.open("https://wa.me/6288973633609?text=" + encodeURIComponent(isiPesan), '_blank');
+        }
+
+        function formatInputUang(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value) input.value = "Rp " + value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            else input.value = "";
+        }
+
+        function parseRupiahKeAngka(rupiahStr) {
+            return parseInt((rupiahStr || '').replace(/[^0-9]/g, ''), 10) || 0;
+        }
+
+        function pindahTabMenu(targetMenu) {
+            mainkanSuaraKlik();
+            document.getElementById('sectionHome').classList.add('hidden');
+            document.getElementById('sectionRiwayat').classList.add('hidden');
+            document.getElementById('sectionProfil').classList.add('hidden');
+            document.getElementById('navHome').classList.remove('text-lime-400');
+            document.getElementById('navRiwayat').classList.remove('text-lime-400');
+            document.getElementById('navProfil').classList.remove('text-lime-400');
+
+            if (targetMenu === 'home') {
+                document.getElementById('sectionHome').classList.remove('hidden');
+                document.getElementById('navHome').classList.add('text-lime-400');
+            } else if (targetMenu === 'riwayat') {
+                document.getElementById('sectionRiwayat').classList.remove('hidden');
+                document.getElementById('navRiwayat').classList.add('text-lime-400');
+                muatRiwayatMasingMasingUser();
+            } else if (targetMenu === 'profil') {
+                document.getElementById('sectionProfil').classList.remove('hidden');
+                document.getElementById('navProfil').classList.add('text-lime-400');
+            }
+        }
+    </script>
+</body>
+</html>
